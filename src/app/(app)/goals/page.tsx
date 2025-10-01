@@ -1,9 +1,13 @@
+
+"use client";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { goals } from "@/lib/goals";
+import { useGoal } from "@/hooks/use-goal";
 import { CheckCircle } from "lucide-react";
 
 export default function GoalsPage() {
+  const { goals } = useGoal();
   return (
     <div className="space-y-6">
       <div>
