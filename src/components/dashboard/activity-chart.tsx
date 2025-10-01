@@ -2,12 +2,13 @@
 "use client"
 
 import * as React from "react"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 import {
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { activities } from "@/lib/data"
+import { useActivity } from "@/hooks/use-activity"
 import { format, subDays, startOfMonth, eachDayOfInterval, isSameDay } from "date-fns"
 
 const chartConfig = {
@@ -22,10 +23,11 @@ type ActivityChartProps = {
 }
 
 export default function ActivityChart({ period }: ActivityChartProps) {
+  const { activities } = useActivity();
   
   const now = new Date();
   
-  const { data, timeUnit } = React.useMemo(() => {
+  const data = React.useMemo(() => {
     if (period === 'weekly') {
       const last7Days = Array.from({ length: 7 }).map((_, i) => subDays(now, i)).reverse();
       const weeklyData = last7Days.map(date => {
@@ -41,7 +43,7 @@ export default function ActivityChart({ period }: ActivityChartProps) {
           hours: parseFloat(totalHours.toFixed(1)),
         };
       });
-      return { data: weeklyData, timeUnit: 'Day' };
+      return weeklyData;
     } else { // monthly
         const daysInMonth = eachDayOfInterval({
             start: startOfMonth(now),
@@ -60,9 +62,9 @@ export default function ActivityChart({ period }: ActivityChartProps) {
                 hours: parseFloat(totalHours.toFixed(1)),
             };
         });
-        return { data: monthlyData, timeUnit: 'Date' };
+        return monthlyData;
     }
-  }, [period]);
+  }, [period, activities, now]);
 
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
@@ -75,13 +77,7 @@ export default function ActivityChart({ period }: ActivityChartProps) {
           axisLine={false}
           tickFormatter={(value) => value}
         />
-        <YAxis
-            tickLine={false}
-            axisLine={false}
-            tickMargin={10}
-            tickFormatter={(value) => `${value}h`}
-        />
-        <Tooltip cursor={false} content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <Bar dataKey="hours" fill="var(--color-hours)" radius={4} />
       </BarChart>
     </ChartContainer>

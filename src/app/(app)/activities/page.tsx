@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusCircle } from "lucide-react";
+import { useActivity } from "@/hooks/use-activity";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,10 +13,11 @@ import {
 } from "@/components/ui/card";
 import { ActivityDataTable } from "@/components/activities/activity-data-table";
 import { columns } from "@/components/activities/columns";
-import { activities } from "@/lib/data";
 import { AddActivitySheet } from "@/components/activities/add-activity-sheet";
 
+
 export default function ActivitiesPage() {
+    const { activities } = useActivity();
   return (
     <Card>
       <CardHeader>

@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
+import { useActivity } from '@/hooks/use-activity';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,6 +47,7 @@ export function AddActivitySheet({ children }: { children: React.ReactNode }) {
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysis | null>(null);
   const [isAnalyzing, startTransition] = useTransition();
   const { toast } = useToast();
+  const { addActivity } = useActivity();
 
   const form = useForm<ActivityFormValues>({
     resolver: zodResolver(activitySchema),
@@ -71,17 +73,29 @@ export function AddActivitySheet({ children }: { children: React.ReactNode }) {
           description: result.error,
         });
         setAiAnalysis(null);
-      } else {
+      } else if (result) {
         setAiAnalysis(result);
       }
     });
   };
 
   function onSubmit(data: ActivityFormValues) {
-    console.log(data);
+    const category = categories.find(c => c.id === data.categoryId);
+    if (!category) return;
+    
+    addActivity({
+        id: crypto.randomUUID(),
+        date: data.date,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        notes: data.notes || '',
+        category,
+        aiAnalysis,
+    })
+
     toast({
         title: "Activity Logged",
-        description: `Your activity in "${categories.find(c => c.id === data.categoryId)?.name}" has been saved.`,
+        description: `Your activity in "${category.name}" has been saved.`,
     });
     setOpen(false);
     form.reset();

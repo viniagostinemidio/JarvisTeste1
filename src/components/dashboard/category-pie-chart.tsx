@@ -10,13 +10,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { activities, categories } from "@/lib/data"
+import { categories } from "@/lib/data"
+import { useActivity } from "@/hooks/use-activity";
 
 type CategoryPieChartProps = {
   period: 'weekly' | 'monthly';
 };
 
 export default function CategoryPieChart({ period }: CategoryPieChartProps) {
+    const { activities } = useActivity();
     const chartData = React.useMemo(() => {
         const now = new Date();
         const periodStartDate = period === 'weekly' ? subDays(now, 7) : subDays(now, 30);
@@ -42,10 +44,10 @@ export default function CategoryPieChart({ period }: CategoryPieChartProps) {
         }).filter(c => c.hours > 0);
 
         return categoryTotals;
-    }, [period]);
+    }, [period, activities]);
 
     const chartConfig = React.useMemo(() => Object.fromEntries(
-        categories.map(c => [c.name, { label: c.name, color: c.fill }])
+        categories.map(c => [c.name, { label: c.name, color: c.color }])
     ), []);
 
     if (chartData.length === 0) {

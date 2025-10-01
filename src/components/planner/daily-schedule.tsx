@@ -1,10 +1,15 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { activities } from "@/lib/data";
 
-const todayActivities = activities.filter(a => a.date.toDateString() === new Date().toDateString());
+"use client"
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useActivity } from "@/hooks/use-activity";
+import { isToday } from "date-fns";
+
 
 export default function DailySchedule() {
+    const { activities } = useActivity();
+    const todayActivities = activities.filter(a => isToday(a.date));
+
     return (
         <Card>
             <CardHeader>
