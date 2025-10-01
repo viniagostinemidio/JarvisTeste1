@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, CalendarCheck, LayoutDashboard, Settings } from 'lucide-react';
+import { Activity, CalendarCheck, LayoutDashboard, Settings, Target } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +19,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/activities', label: 'Activities', icon: Activity },
   { href: '/planner', label: 'Planner', icon: CalendarCheck },
+  { href: '/goals', label: 'Goals', icon: Target },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -39,8 +40,7 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
-                tooltip={item.label}
+                isActive={pathname.startsWith(item.href)}
               >
                 <Link href={item.href}>
                   <item.icon />

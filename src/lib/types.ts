@@ -10,7 +10,7 @@ export type Activity = {
   id: string;
   date: Date;
   startTime: string;
-  endTime: string;
+  endTime:string;
   category: Category;
   notes: string;
   aiAnalysis?: AIAnalysis | null;
@@ -28,4 +28,13 @@ export type Insight = {
   title: string;
   description: string;
   icon: LucideIcon;
+};
+
+export type Goal = {
+    name: string;
+    icon: LucideIcon;
+    target: number;
+    currentProgress: number;
+    targetDescription: string;
+    progressDescription: string;
 };
