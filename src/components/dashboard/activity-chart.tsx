@@ -1,37 +1,14 @@
+
 "use client"
 
+import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts"
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   ChartContainer,
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { activities } from "@/lib/data"
-import { format, subDays } from "date-fns"
-
-// Aggregate data
-const last7Days = Array.from({ length: 7 }).map((_, i) => subDays(new Date(), i)).reverse();
-
-const chartData = last7Days.map(date => {
-  const dayActivities = activities.filter(a => format(a.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd'));
-  const totalHours = dayActivities.reduce((sum, activity) => {
-    const [startH, startM] = activity.startTime.split(':').map(Number);
-    const [endH, endM] = activity.endTime.split(':').map(Number);
-    const duration = (endH + endM / 60) - (startH + startM / 60);
-    return sum + duration;
-  }, 0);
-  return {
-    date: format(date, 'eee'),
-    hours: parseFloat(totalHours.toFixed(1)),
-  };
-});
+import { format, subDays, startOfMonth, eachDayOfInterval, isSameDay } from "date-fns"
 
 const chartConfig = {
   hours: {
@@ -40,10 +17,56 @@ const chartConfig = {
   },
 }
 
-export default function ActivityChart() {
+type ActivityChartProps = {
+    period: 'weekly' | 'monthly';
+}
+
+export default function ActivityChart({ period }: ActivityChartProps) {
+  
+  const now = new Date();
+  
+  const { data, timeUnit } = React.useMemo(() => {
+    if (period === 'weekly') {
+      const last7Days = Array.from({ length: 7 }).map((_, i) => subDays(now, i)).reverse();
+      const weeklyData = last7Days.map(date => {
+        const dayActivities = activities.filter(a => isSameDay(a.date, date));
+        const totalHours = dayActivities.reduce((sum, activity) => {
+          const [startH, startM] = activity.startTime.split(':').map(Number);
+          const [endH, endM] = activity.endTime.split(':').map(Number);
+          const duration = (endH + endM / 60) - (startH + startM / 60);
+          return sum + duration;
+        }, 0);
+        return {
+          date: format(date, 'eee'),
+          hours: parseFloat(totalHours.toFixed(1)),
+        };
+      });
+      return { data: weeklyData, timeUnit: 'Day' };
+    } else { // monthly
+        const daysInMonth = eachDayOfInterval({
+            start: startOfMonth(now),
+            end: now,
+        });
+        const monthlyData = daysInMonth.map(date => {
+            const dayActivities = activities.filter(a => isSameDay(a.date, date));
+            const totalHours = dayActivities.reduce((sum, activity) => {
+                const [startH, startM] = activity.startTime.split(':').map(Number);
+                const [endH, endM] = activity.endTime.split(':').map(Number);
+                const duration = (endH + endM / 60) - (startH + startM / 60);
+                return sum + duration;
+            }, 0);
+            return {
+                date: format(date, 'd'),
+                hours: parseFloat(totalHours.toFixed(1)),
+            };
+        });
+        return { data: monthlyData, timeUnit: 'Date' };
+    }
+  }, [period]);
+
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer data={data}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="date"

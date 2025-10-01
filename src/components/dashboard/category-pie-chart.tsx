@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart, Sector } from "recharts"
+import { Pie, PieChart } from "recharts"
+import { subDays, isAfter, startOfDay } from 'date-fns';
 
 import {
   ChartContainer,
@@ -10,30 +12,50 @@ import {
 } from "@/components/ui/chart"
 import { activities, categories } from "@/lib/data"
 
-// Aggregate data for pie chart
-const categoryTotals = categories.map(category => {
-  const totalHours = activities
-    .filter(a => a.category.id === category.id)
-    .reduce((sum, activity) => {
-      const [startH, startM] = activity.startTime.split(':').map(Number);
-      const [endH, endM] = activity.endTime.split(':').map(Number);
-      const duration = (endH + endM / 60) - (startH + startM / 60);
-      return sum + duration;
-    }, 0);
-  return {
-    category: category.name,
-    hours: parseFloat(totalHours.toFixed(1)),
-    fill: category.color,
-  };
-}).filter(c => c.hours > 0);
+type CategoryPieChartProps = {
+  period: 'weekly' | 'monthly';
+};
 
+export default function CategoryPieChart({ period }: CategoryPieChartProps) {
+    const chartData = React.useMemo(() => {
+        const now = new Date();
+        const periodStartDate = period === 'weekly' ? subDays(now, 7) : subDays(now, 30);
+        
+        const filteredActivities = activities.filter(activity => 
+            isAfter(startOfDay(activity.date), startOfDay(periodStartDate))
+        );
 
-const chartConfig = Object.fromEntries(
-  categoryTotals.map(c => [c.category, { label: c.category, color: c.fill }])
-);
+        const categoryTotals = categories.map(category => {
+            const totalHours = filteredActivities
+                .filter(a => a.category.id === category.id)
+                .reduce((sum, activity) => {
+                    const [startH, startM] = activity.startTime.split(':').map(Number);
+                    const [endH, endM] = activity.endTime.split(':').map(Number);
+                    const duration = (endH + endM / 60) - (startH + startM / 60);
+                    return sum + duration;
+                }, 0);
+            return {
+                category: category.name,
+                hours: parseFloat(totalHours.toFixed(1)),
+                fill: category.color,
+            };
+        }).filter(c => c.hours > 0);
 
+        return categoryTotals;
+    }, [period]);
 
-export default function CategoryPieChart() {
+    const chartConfig = React.useMemo(() => Object.fromEntries(
+        categories.map(c => [c.name, { label: c.name, color: c.fill }])
+    ), []);
+
+    if (chartData.length === 0) {
+        return (
+            <div className="flex items-center justify-center h-[250px] text-muted-foreground">
+                No activity data for this period.
+            </div>
+        );
+    }
+
   return (
     <ChartContainer
       config={chartConfig}
@@ -45,7 +67,7 @@ export default function CategoryPieChart() {
           content={<ChartTooltipContent hideLabel />}
         />
         <Pie
-          data={categoryTotals}
+          data={chartData}
           dataKey="hours"
           nameKey="category"
           innerRadius={60}
